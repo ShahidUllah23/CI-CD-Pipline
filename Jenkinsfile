@@ -1,8 +1,7 @@
 pipeline {
-    agent any  // Runs on any available agent
+    agent any  
 
     environment {
-        // Set environment variables if needed
         APP_NAME = "MyApp"
         DEPLOY_SERVER = "user@your-server-ip"
         DEPLOY_PATH = "/var/www/myapp"
@@ -19,36 +18,25 @@ pipeline {
         stage('Build') {
             steps {
                 echo "Building the project..."
-                // Example for Node.js project
-                sh 'npm install'
-                sh 'npm run build'
-                
-                // Example for PHP/Laravel
-                // sh 'composer install --no-dev'
+                // no npm install needed since no package.json
+                sh 'node app.js'
             }
         }
 
         stage('Test') {
             steps {
                 echo "Running tests..."
-                // Node.js example
-                sh 'npm test'
-                
-                // PHP/Laravel example
-                // sh './vendor/bin/phpunit'
+                // if no tests, just skip or echo
+                echo "No tests to run"
             }
         }
 
         stage('Deploy') {
             steps {
                 echo "Deploying to server..."
-                // Example: copy files to remote server
                 sh """
                     rsync -avz --exclude='.git/' ./ ${DEPLOY_SERVER}:${DEPLOY_PATH}
                 """
-
-                // Optional: run migration or restart service
-                // sh "ssh ${DEPLOY_SERVER} 'cd ${DEPLOY_PATH} && php artisan migrate --force'"
             }
         }
     }
